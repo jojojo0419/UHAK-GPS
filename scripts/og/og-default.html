@@ -1,0 +1,110 @@
+<!doctype html>
+<!--
+  Source for public/og/og-default.png — the shared 1200×630 share card.
+  Tokens follow docs/design.md (landing). Re-render: node scripts/og/render.mjs
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600&family=Shantell+Sans:wght@400&display=swap"
+    />
+    <style>
+      :root {
+        --primary: #25d366;
+        --accent: #008069;
+        --ink: #1c1e21;
+        --cream: #fcf5eb;
+        --surface: #ffffff;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: var(--cream);
+        color: var(--ink);
+        font-family: "Plus Jakarta Sans", sans-serif;
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        align-items: center;
+        gap: 40px;
+        padding: 0 96px 0 104px;
+        position: relative;
+      }
+      /* Bright green only as a fill accent, never for text (design.md). */
+      body::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 14px;
+        background: var(--primary);
+      }
+      .copy { display: flex; flex-direction: column; gap: 32px; }
+      .label {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        white-space: nowrap;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      .logo {
+        margin: 0;
+        font-family: "Outfit", sans-serif;
+        font-size: 92px;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+      }
+      .pill {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 26px;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: var(--primary);
+        font-size: 22px;
+        font-weight: 600;
+      }
+      .polaroid {
+        margin: 0;
+        transform: rotate(3deg);
+        background: var(--surface);
+        padding: 14px 14px 0;
+        box-shadow: 0 3px 6px rgba(31, 58, 80, 0.1), 0 18px 40px rgba(31, 58, 80, 0.18);
+      }
+      .polaroid img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+      }
+      .polaroid figcaption {
+        padding: 14px 4px 18px;
+        font-family: "Shantell Sans", cursive;
+        font-size: 22px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="copy">
+      <p class="label">Sydney · Study abroad &amp; Working Holiday</p>
+      <h1 class="logo">UHAK GPS</h1>
+      <span class="pill">Free 30-minute chat</span>
+    </div>
+    <figure class="polaroid">
+      <img src="../../public/images/hero-polaroid-3.webp" alt="" />
+      <figcaption>First month in Sydney.</figcaption>
+    </figure>
+  </body>
+</html>
