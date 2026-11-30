@@ -10,7 +10,20 @@ interface Props {
   description?: string;
   /** Path after the locale prefix, e.g. `book/`. Used for canonical + hreflang. */
   path?: string;
+  /**
+   * Share-card image (site-relative like `/images/blog/x.webp`, or absolute).
+   * Defaults to the shared card. Blog posts pass their cover here.
+   */
+  image?: string;
+  imageAlt?: string;
+  /** `website` for pages; blog posts pass `article`. */
+  type?: 'website' | 'article';
 }
+
+/** Shared 1200×630 share card — source: scripts/og/og-default.html */
+const DEFAULT_OG_IMAGE = '/og/og-default.png';
+const DEFAULT_OG_ALT = 'UHAK GPS — study abroad and Working Holiday support in Sydney';
+const OG_LOCALE = { en: 'en_US', ja: 'ja_JP' } as const;
 
 const locale = Astro.props.locale ?? defaultLocale;
 const t = getMessages(locale);
@@ -22,6 +35,15 @@ const site = Astro.site?.href.replace(/\/$/, '') ?? 'https://uhak-gps.netlify.ap
 const path = Astro.props.path ?? '';
 const enUrl = `${site}/${path}`;
 const jaUrl = `${site}/ja/${path}`;
+const canonical = locale === 'ja' ? jaUrl : enUrl;
+
+const rawImage = Astro.props.image ?? DEFAULT_OG_IMAGE;
+const ogImage = new URL(rawImage, `${site}/`).href;
+const ogImageAlt = Astro.props.imageAlt ?? (Astro.props.image ? title : DEFAULT_OG_ALT);
+const isDefaultImage = !Astro.props.image;
+const ogType = Astro.props.type ?? 'website';
+const ogLocale = OG_LOCALE[locale];
+const ogLocaleAlt = OG_LOCALE[locale === 'ja' ? 'en' : 'ja'];
 ---
 <!doctype html>
 <html lang={locale}>
@@ -31,10 +53,28 @@ const jaUrl = `${site}/ja/${path}`;
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={locale === 'ja' ? jaUrl : enUrl} />
+    <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="en" href={enUrl} />
     <link rel="alternate" hreflang="ja" href={jaUrl} />
     <link rel="alternate" hreflang="x-default" href={enUrl} />
+
+    <!-- Open Graph / share cards -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="UHAK GPS" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlt} />
+    <meta property="og:image" content={ogImage} />
+    {isDefaultImage && <meta property="og:image:width" content="1200" />}
+    {isDefaultImage && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       rel="stylesheet"
