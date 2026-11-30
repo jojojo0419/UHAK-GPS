@@ -110,6 +110,7 @@ src/
   styles/
     global.css           → @theme tokens + fonts
     landing.css          → motion, header float, JA font remap
+scripts/og/               → share-card source (og-default.html) + render.mjs
 docs/design.md           → full design guidelines (landing)
 docs/design-zine.md      → zine design guidelines (/zine/ only, see above)
 public/images/           → polaroids, steps, map, etc.
@@ -177,6 +178,7 @@ Dev server tip (from `AGENTS.md`): `astro dev --background`, then `astro dev sta
 - Push to `main` → Netlify build (`npm run build` → `dist`)
 - Pull requests get a Netlify **Deploy Preview** — use it to test real form submissions
 - GitHub Actions CI runs the same build check on push/PR
+- Share cards: `BaseLayout` emits Open Graph + Twitter meta from each page's title/description, with `/og/og-default.png` as the default image. Pages (and later blog posts) can pass `image` and `type="article"`. Re-render the card with `node scripts/og/render.mjs`.
 - Netlify Forms: **form detection** must be on (Site configuration → Forms); email alerts live under Forms → Form notifications
 
 ## Next steps
@@ -189,6 +191,6 @@ Tracked in GitHub Issues — remaining highlights:
 - [ ] Placeholder numbers (`00/week`, `000 students`)
 - [ ] StickyBar restore or remove
 - [ ] Nav IA cleanup
-- [ ] Open Graph / social preview
+- [x] Open Graph / social preview — shared card `public/og/og-default.png` (needs #18 before crawlers can read it)
 - [ ] Analytics, search, Sveltia CMS + blog
 - [ ] Unify `/zine/` copy with the landing — mostly done; team and Japanese left (checklist under [`/zine/`](#zine--editorial-redesign-work-in-progress))
