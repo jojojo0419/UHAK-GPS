@@ -1,6 +1,7 @@
 ---
 import { GUIDE_HREF, ticker, topics } from '../../zine/content';
 import { OFFICE, MAPS_URL } from '../../data/office';
+import { BOOK_FORM_NAME } from '../../data/booking';
 import Wordmark from './Wordmark.astro';
 
 /** Enough copies that one half is always wider than the viewport. */
@@ -11,7 +12,19 @@ const IG = 'https://www.instagram.com/gagopa_sydney';
 <section aria-labelledby="inquiryTitle" class="bg-paper editorial-rule-top">
   <div class="wrap flex flex-col items-center gap-6 py-16 text-center landing:py-20">
     <h2 id="inquiryTitle" class="ed-h2 max-w-[22ch]">Leave your email or LINE ID</h2>
-    <form class="inquiry flex w-full max-w-[560px] flex-col items-stretch gap-4 landing:flex-row landing:items-end" action="/zine/book/" method="get">
+    <!-- Quick contact: posts to the shared `book-chat` Netlify form; `note` marks the source. -->
+    <form
+      class="inquiry flex w-full max-w-[560px] flex-col items-stretch gap-4 landing:flex-row landing:items-end"
+      name={BOOK_FORM_NAME}
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+    >
+      <input type="hidden" name="form-name" value={BOOK_FORM_NAME} />
+      <input type="hidden" name="note" value="Quick contact from the /zine/ footer" />
+      <p hidden aria-hidden="true">
+        <label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+      </p>
       <label class="flex flex-1 flex-col gap-1 text-left">
         <span class="ed-meta text-muted">Email or LINE ID</span>
         <input
@@ -24,6 +37,7 @@ const IG = 'https://www.instagram.com/gagopa_sydney';
       </label>
       <button type="submit" class="ed-btn ed-btn-ink">Send</button>
     </form>
+    <p class="inquiry-error m-0 hidden text-[14px] font-bold" role="alert">Sorry, that didn’t send. Please try again, or message us on Instagram.</p>
     <p class="inquiry-done m-0 hidden text-[16px]" role="status">Thanks. We’ll reply by email or LINE.</p>
     <p class="m-0 max-w-[46ch] text-[13px] text-muted">We reply once from Sydney. We do not add you to a newsletter unless you ask.</p>
   </div>
@@ -92,17 +106,30 @@ const IG = 'https://www.instagram.com/gagopa_sydney';
 </footer>
 
 <script>
+  import { postNetlifyForm } from '../../scripts/book-form';
+
   const cleaners: Array<() => void> = [];
 
   function initInquiryForms() {
     while (cleaners.length) cleaners.pop()?.();
 
     document.querySelectorAll<HTMLFormElement>('form.inquiry').forEach((form) => {
-      const onSubmit = (e: Event) => {
+      const onSubmit = async (e: Event) => {
         e.preventDefault();
         if (!form.reportValidity()) return;
-        form.classList.add('hidden');
-        form.parentElement?.querySelector('.inquiry-done')?.classList.remove('hidden');
+        const error = form.parentElement?.querySelector('.inquiry-error');
+        const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+        error?.classList.add('hidden');
+        if (submit) submit.disabled = true;
+        try {
+          await postNetlifyForm(new FormData(form));
+          form.classList.add('hidden');
+          form.parentElement?.querySelector('.inquiry-done')?.classList.remove('hidden');
+        } catch {
+          error?.classList.remove('hidden');
+        } finally {
+          if (submit) submit.disabled = false;
+        }
       };
       form.addEventListener('submit', onSubmit);
       cleaners.push(() => form.removeEventListener('submit', onSubmit));

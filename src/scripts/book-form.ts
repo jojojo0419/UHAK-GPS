@@ -15,6 +15,24 @@
 
 let detach: (() => void) | undefined;
 
+/**
+ * POST a Netlify form's fields (incl. `form-name`) to `/`. Throws on failure.
+ * Under `astro dev` there is no Netlify, so it resolves without sending.
+ */
+export async function postNetlifyForm(data: FormData) {
+  if (import.meta.env.DEV) {
+    await new Promise((r) => setTimeout(r, 400));
+    return;
+  }
+  const body = new URLSearchParams(data as unknown as Record<string, string>).toString();
+  const res = await fetch('/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body,
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
+
 /** Pre-check topics from `?plan=wh,lang` (sent by the landing "Your Plan" CTA). */
 function prefillTopics(form: HTMLFormElement) {
   const plan = new URLSearchParams(location.search).get('plan');
@@ -69,18 +87,7 @@ export function initBookForm() {
     submit.disabled = true;
 
     try {
-      // Netlify Forms: POST the url-encoded fields (incl. `form-name`) to any static path.
-      if (import.meta.env.DEV) {
-        await new Promise((r) => setTimeout(r, 400));
-      } else {
-        const body = new URLSearchParams(data as unknown as Record<string, string>).toString();
-        const res = await fetch('/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body,
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      }
+      await postNetlifyForm(data);
       fillSummary(form, done, name);
       form.hidden = true;
       done.hidden = false;
